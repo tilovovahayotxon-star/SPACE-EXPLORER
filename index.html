@@ -1,0 +1,203 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050510;--bg2:#0B0D20;--pur:#7546FF;--blue:#176BFF;--pink:#F04DCC;--wh:#F5F6FF;--mut:#9296B8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--wh);font:16px/1.6 Inter,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo,.num{font-family:Orbitron,sans-serif;margin:0}h2{font-size:clamp(1.6rem,4vw,2.8rem);margin-bottom:10px}a{color:inherit;text-decoration:none}
+section{padding:100px 6%;position:relative}.sub{color:var(--mut);max-width:640px;margin:0 0 36px}
+.glass{background:#0b0d20a6;backdrop-filter:blur(16px);border:1px solid #7546ff55;border-radius:20px;box-shadow:0 0 30px #7546ff22}
+button,.btn{font:600 14px 'Space Grotesk',sans-serif;letter-spacing:.08em;cursor:pointer;color:#fff;border:1px solid #7546ff;background:linear-gradient(135deg,#7546ff,#176bff);padding:13px 26px;border-radius:40px;transition:box-shadow .3s,transform .2s;display:inline-block}
+button:hover,.btn:hover{box-shadow:0 0 28px #7546ffaa}button.ghost,.btn.ghost{background:#ffffff0d}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--pur),var(--pink));z-index:50}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1180px,94%);z-index:40;display:flex;align-items:center;gap:18px;padding:12px 24px;border-radius:50px;transition:.4s;border:1px solid transparent}
+nav.sc{background:#0b0d20b8;backdrop-filter:blur(16px);border-color:#7546ff55}.logo{font-size:1rem;letter-spacing:.14em;margin-right:auto}
+.links{display:flex;gap:6px}.links a{position:relative;padding:6px 12px;color:var(--mut);font:600 14px 'Space Grotesk';transition:.3s}.links a:hover,.links a.on{color:#fff}
+.links a::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:2px;background:var(--pink);transition:.3s;transform:translateX(-50%)}.links a.on::after{width:60%}
+#snd,#bg{background:#ffffff14;border:0;padding:8px 12px}#bg{display:none}
+.hero{height:100vh;min-height:640px;padding:0;display:grid;align-items:center}.hero canvas,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:relative;padding:0 6%;max-width:760px;pointer-events:none}.hud *{pointer-events:auto}
+.hero h1{font-size:clamp(2rem,5.4vw,4.4rem);line-height:1.1}.hero h1 span{display:inline-block;opacity:0;transform:translateY(40px);animation:up .9s forwards}
+@keyframes up{to{opacity:1;transform:none}}.hero p{color:var(--mut);font-size:1.15rem;margin:22px 0 30px}.row{display:flex;gap:14px;flex-wrap:wrap}
+.chipbox{position:absolute;bottom:28px;left:6%;right:6%;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font:12px 'Space Grotesk';color:var(--mut);letter-spacing:.1em}.chipbox .glass{padding:12px 16px;border-radius:14px}
+.stage{position:relative;height:78vh;min-height:520px;border-radius:24px;overflow:hidden;background:radial-gradient(#0b0d20,#050510);border:1px solid #7546ff44}.stage canvas{cursor:grab;touch-action:none}
+#labels span{position:absolute;left:0;top:0;pointer-events:none;font:12px 'Space Grotesk';color:#dfe3ff;margin:10px 0 0 12px;text-shadow:0 0 6px #000;display:none}
+.ctl{position:absolute;top:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap;padding:8px;max-width:calc(100% - 28px)}.ctl button{padding:8px 12px;font-size:12px;background:#ffffff10;border-color:#ffffff22}.ctl button.off{opacity:.45}
+.menu{position:absolute;bottom:14px;left:14px;right:14px;display:flex;gap:6px;overflow-x:auto;padding:8px;justify-content:center}.menu button{padding:7px 12px;font-size:12px;background:#ffffff10;border-color:#ffffff22;white-space:nowrap}.menu button.on{background:var(--pur)}
+#info{position:absolute;right:14px;top:14px;width:min(340px,calc(100% - 28px));padding:22px;display:none;max-height:calc(100% - 90px);overflow:auto}#info h3{font-size:1.6rem;color:#fff}#info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;font-size:14px}#info dt{color:var(--mut)}#info dd{margin:0;text-align:right}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+.slider{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 24px}.mc{flex:0 0 min(330px,85%);scroll-snap-align:start;overflow:hidden;transition:.35s}.mc:hover{transform:translateY(-8px)}
+.mi{height:150px;display:grid;place-items:center;font:800 2.2rem Orbitron;overflow:hidden;transition:transform .6s}.mc:hover .mi{transform:scale(1.08)}.mw{overflow:hidden}.mb{padding:20px}.mb p{color:var(--mut);margin:6px 0 14px}
+.tag{font:12px 'Space Grotesk';letter-spacing:.1em;padding:3px 10px;border-radius:20px;border:1px solid}.Active{color:#4df0a8}.Completed{color:#9296b8}.Planned{color:var(--pink)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.tools button.on{background:var(--pur)}input{font:inherit;color:#fff;background:#ffffff0d;border:1px solid #7546ff55;border-radius:40px;padding:11px 20px}
+.tl{display:flex;gap:30px;border-top:2px solid #7546ff66;margin-top:10px;padding-top:12px;overflow-x:auto;color:var(--mut);font-size:13px}.tl span{white-space:nowrap}.tl b{display:block;color:#fff;font-family:Orbitron}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}.gc{padding:24px;transition:.35s}.gc:hover{transform:translateY(-8px);border-color:var(--pink)}
+.gx{height:170px;margin-bottom:16px;border-radius:50%;background:radial-gradient(ellipse 50% 20% at 50% 50%,#fff 0,transparent 100%),conic-gradient(from 0deg,transparent,var(--h),transparent,var(--h),transparent);filter:blur(1.5px);transition:transform 1.2s;transform:rotate(var(--r)) scaleY(.55)}.gc:hover .gx{transform:rotate(calc(var(--r) + 40deg)) scaleY(.55) scale(1.12)}
+.gc p{color:var(--mut);margin:4px 0}.gc small{color:var(--pink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}.fc{padding:30px;text-align:center}.num{font-size:2.2rem;background:linear-gradient(90deg,var(--blue),var(--pink));-webkit-background-clip:text;color:transparent}.fc p{color:var(--mut);margin:6px 0 0;font-size:14px}
+#qz{max-width:720px;padding:30px}.bar{height:6px;background:#ffffff14;border-radius:6px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pur),var(--pink));transition:width .5s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#ffffff0d;border-color:#ffffff22}.opt.ok{background:#14a46a;border-color:#4df0a8}.opt.no{background:#b3263f;border-color:#ff6b86}
+.cta{text-align:center;padding:160px 6%;background:radial-gradient(ellipse at 50% 100%,#7546ff55,transparent 65%)}.cta h2{font-size:clamp(1.8rem,5vw,3.6rem)}
+footer{padding:40px 6%;border-top:1px solid #7546ff33;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;color:var(--mut);font-size:14px}footer nav{all:unset;display:flex;gap:16px}
+#modal{position:fixed;inset:0;z-index:60;background:#050510e6;backdrop-filter:blur(10px);display:none;place-items:center;padding:20px;overflow:auto}#modal.on{display:grid;animation:up .4s}
+.md{max-width:900px;width:100%;padding:34px;display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:center}.md h3{font-size:2rem}.md p{color:var(--mut)}.md b{color:#fff}
+.orb{width:240px;height:240px;border-radius:50%;background-size:480px 240px;animation:spin 24s linear infinite;box-shadow:inset -50px -20px 70px #000d,0 0 70px #7546ff88}@keyframes spin{to{background-position-x:480px}}
+.rv{opacity:0;transform:translateY(34px);transition:.9s cubic-bezier(.2,.7,.2,1)}.rv.on{opacity:1;transform:none}
+@media(max-width:860px){.links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;padding:14px;background:#0b0d20f2;border-radius:20px}.links.open{display:flex}#bg{display:block}.md{grid-template-columns:1fr}.orb{margin:auto}.chipbox .glass:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.hero h1 span{opacity:1;transform:none}}
+#cur{position:fixed;width:26px;height:26px;border:2px solid #7546ff;border-radius:50%;pointer-events:none;z-index:99;transform:translate(-50%,-50%);box-shadow:0 0 14px #7546ff;mix-blend-mode:screen}@media(pointer:coarse){#cur{display:none}}
+.sh{position:absolute;top:var(--y);left:75%;width:110px;height:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;animation:sh 9s var(--d) infinite}@keyframes sh{0%{transform:translate(0,0) rotate(35deg);opacity:0}3%{opacity:1}14%,100%{transform:translate(-520px,360px) rotate(35deg);opacity:0}}
+.gc input{width:100%;margin:6px 0 10px}#wo p,#yo p{margin:2px 0}
+.vid{grid-column:1/-1;margin-top:10px}.vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-bottom:14px;display:block}
+</style></head><body>
+<div id="prog"></div><div id="cur"></div>
+<nav id="nav"><a class="logo" href="#home">SPACE EXPLORER</a><div class="links" id="lk"><a href="#home">Bosh sahifa</a><a href="#solar">Quyosh sistemasi</a><a href="#map">Xarita</a><a href="#missions">Missiyalar</a><a href="#galaxies">Galaktikalar</a><a href="#play">O‘yinlar</a><a href="#quiz">Viktorina</a></div><button id="snd" aria-label="Sound">🔇</button><a class="btn mag" href="#solar">KASHF ETISH</a><button id="bg" aria-label="Menu">☰</button></nav>
+<section class="hero" id="home"><canvas id="c1"></canvas><i class="sh" style="--y:12%;--d:1s"></i><i class="sh" style="--y:30%;--d:4s"></i><i class="sh" style="--y:6%;--d:8s"></i><div class="hud"><h1 id="ht">KOINOT SIZNI KUTMOQDA. UNI KASHF ETING.</h1><p>Yer chegarasidan tashqariga sayohat qiling va cheksiz koinot sirlarini oching.</p><div class="row"><a class="btn mag" href="#solar">BOSHLASH</a><a class="btn ghost mag" href="#galaxies">KOINOTNI TANISH</a></div></div>
+<div class="chipbox"><div class="glass">HOZIR: SATURN<br><span id="co">AZ 0° · EL 0°</span></div><div>PASTGA ↓</div><div class="glass">TIZIM HOLATI: ME’YORDA<br>3D: WEBGL (DEMO)</div></div></section>
+<section id="solar"><h2 class="rv">Quyosh sistemasini kashf eting</h2><p class="sub rv">Sudrab aylantiring, g‘ildirak bilan kattalashtiring, sayyorani bosib unga uchib boring.</p>
+<div class="stage rv"><canvas id="c2"></canvas><div id="labels"></div>
+<div class="ctl glass"><button data-c="zin">＋</button><button data-c="zout">−</button><button data-c="pause">Pauza</button><button data-c="reset">Tiklash</button><button data-c="labels">Nomlar</button><button data-c="orbits">Orbitalar</button></div>
+<div id="info" class="glass"></div><div class="menu glass" id="menu"></div></div><p class="note">Sayyora o‘lchamlari, masofalari va tezliklari ko‘rish qulay bo‘lishi uchun o‘zgartirilgan, masshtabda emas. Teksturalar kod bilan chizilgan, haqiqiy fotosurat emas.</p></section>
+<section id="map"><h2 class="rv">Kosmik xarita</h2><p class="sub rv">Sayyorani bosing: 3D ko‘rinishga o‘tasiz. G‘ildirak bilan kattalashtiring, sudrab siljiting.</p><div class="stage rv" style="height:60vh"><canvas id="c3" style="cursor:grab"></canvas></div><p class="note">Xarita sxematik: masofalar masshtabda emas.</p></section>
+<section id="missions"><h2 class="rv">Kosmik missiyalar</h2><p class="sub rv">Oyga birinchi qo‘nishdan bugungi rasadxonalargacha mashhur missiyalar.</p><div class="tools" id="mt"></div><div class="slider" id="ms"></div><div class="tl" id="tl"></div></section>
+<section id="galaxies"><h2 class="rv">Galaktikalar olami</h2><p class="sub rv">Tasvirlar badiiy illyustratsiya, fotosurat emas.</p><div class="gal" id="gl"></div></section>
+<section id="facts"><h2 class="rv">Kosmik faktlar</h2><p class="sub rv">Qiymatlar taxminiy ilmiy baholardir.</p><div class="facts" id="fs"></div></section>
+<section id="play"><h2 class="rv">Kosmik o‘yinlar</h2><p class="sub rv">Boshqa sayyoralarda siz qanday bo‘lardingiz? Qiymatlar sirt tortishish kuchi va orbital davrga ko‘ra taxminiy.</p><div class="gal">
+<div class="gc glass rv"><h3>Sayyoradagi vazningiz</h3><p>Massangiz (kg):</p><input id="wk" type="number" min="1" value="60"><div id="wo"></div></div>
+<div class="gc glass rv"><h3>Sayyoradagi yoshingiz</h3><p>Yoshingiz:</p><input id="ya" type="number" min="1" max="120" value="20"><div id="yo"></div></div>
+<div class="gc glass rv"><h3>Kosmik fakt</h3><p id="rf" style="min-height:96px">Tugmani bosing!</p><button id="rb">TASODIFIY FAKT</button></div></div></section>
+<section id="quiz"><h2 class="rv">Kosmik viktorina</h2><p class="sub rv">O‘nta savol. Qanchalik bilasiz?</p><div id="qz" class="glass"></div></section>
+<section class="cta"><h2 class="rv">SAYOHATINGIZ YANGI BOSHLANDI.</h2><p class="sub rv" style="margin:14px auto 30px">Koinot kutmoqda. Kashf etishga tayyormisiz?</p><a class="btn mag" href="#home">SAYOHATNI BOSHLASH</a></section>
+<footer><b class="logo">SPACE EXPLORER</b><nav><a href="#solar">Quyosh sistemasi</a><a href="#missions">Missiyalar</a><a href="#quiz">Viktorina</a></nav><span>O‘quv demo loyiha. © 2026</span><a href="#home">Yuqoriga ↑</a></footer>
+<div id="modal"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,mobile=innerWidth<800,DPR=Math.min(devicePixelRatio||1,mobile?1.5:2);
+$('#ht').innerHTML=$('#ht').textContent.split(' ').map((w,i)=>`<span style="animation-delay:${.2+i*.12}s">${w}</span>`).join(' ');
+/* ---------- data ---------- */
+const PL=[
+{n:'Mercury',d:'4,879 km',au:'0.39 AU (58 million km)',p:'88 days',t:'−180 to 430 °C',m:'0',a:'Almost none, only a thin exosphere',c:'The smallest planet and the closest to the Sun.',f:'A day on Mercury, sunrise to sunrise, lasts about 176 Earth days.',ms:'MESSENGER orbited Mercury from 2011 to 2015.',r:.8,k:'rock',cl:['#8c8c8c','#6e6e6e','#a8a39a']},
+{n:'Venus',d:'12,104 km',au:'0.72 AU (108 million km)',p:'225 days',t:'About 465 °C',m:'0',a:'Very thick carbon dioxide atmosphere',c:'The hottest planet, wrapped in thick clouds.',f:'Venus spins backwards compared with most planets.',ms:'Magellan mapped its surface by radar in the early 1990s.',r:1.2,k:'bands',cl:['#e8c27a','#d9a860','#f0d9a0']},
+{n:'Earth',d:'12,742 km',au:'1 AU (150 million km)',p:'365.25 days',t:'About 15 °C average',m:'1',a:'Nitrogen and oxygen',c:'Our home, the only known world with life.',f:'About 71% of Earth’s surface is covered by ocean.',ms:'Apollo 11 took humans from Earth to the Moon in 1969.',r:1.3,k:'earth',cl:[]},
+{n:'Mars',d:'6,779 km',au:'1.52 AU (228 million km)',p:'687 days',t:'About −63 °C average',m:'2',a:'Thin, mostly carbon dioxide',c:'A cold desert world with the tallest volcano known.',f:'Olympus Mons is the tallest known volcano in the Solar System.',ms:'The Perseverance rover landed in Jezero Crater in 2021.',r:1,k:'rock',cl:['#b5532f','#8c3f22','#d0794a']},
+{n:'Jupiter',d:'139,820 km',au:'5.20 AU (778 million km)',p:'11.9 years',t:'About −110 °C (cloud tops)',m:'95+',a:'Mostly hydrogen and helium',c:'The largest planet, a gas giant with powerful storms.',f:'The Great Red Spot is a storm wider than Earth.',ms:'Juno has orbited Jupiter since 2016.',r:3.2,k:'bands',cl:['#d8b48c','#b88a62','#efe0c8','#a9744c']},
+{n:'Saturn',d:'116,460 km',au:'9.54 AU (1.43 billion km)',p:'29.4 years',t:'About −140 °C (cloud tops)',m:'270+',a:'Mostly hydrogen and helium',c:'Famous for its bright, wide ring system.',f:'Saturn’s rings are made mostly of water ice.',ms:'Cassini orbited Saturn from 2004 to 2017.',r:2.8,k:'bands',cl:['#e6d3a3','#cdb582','#f1e6c4']},
+{n:'Uranus',d:'50,724 km',au:'19.2 AU (2.87 billion km)',p:'84 years',t:'About −195 °C',m:'28+',a:'Hydrogen, helium and methane',c:'An ice giant that rotates on its side.',f:'Uranus is tilted about 98 degrees.',ms:'Voyager 2 flew past in 1986.',r:2,k:'bands',cl:['#9fe3e6','#8fd6da','#b4eef0']},
+{n:'Neptune',d:'49,244 km',au:'30.1 AU (4.5 billion km)',p:'165 years',t:'About −200 °C',m:'16',a:'Hydrogen, helium and methane',c:'The most distant planet, deep blue and very windy.',f:'Neptune has some of the fastest winds in the Solar System.',ms:'Voyager 2 flew past in 1989.',r:1.9,k:'bands',cl:['#3f64d9','#3552b8','#5f86f0']}];
+const TR=[
+{n:'Merkuriy',d:'4 879 km',au:'0,39 AU (58 mln km)',p:'88 kun',t:'−180 dan 430 °C gacha',a:'Deyarli yo‘q, faqat juda yupqa ekzosfera',c:'Eng kichik sayyora va Quyoshga eng yaqini.',f:'Merkuriyda bir kun (tongdan tongga) taxminan 176 yer kuniga teng.',ms:'MESSENGER 2011–2015-yillarda Merkuriy orbitasida ishlagan.'},
+{n:'Venera',d:'12 104 km',au:'0,72 AU (108 mln km)',p:'225 kun',t:'Taxminan 465 °C',a:'Qalin karbonat angidrid atmosferasi',c:'Eng issiq sayyora, qalin bulutlar bilan o‘ralgan.',f:'Venera ko‘pchilik sayyoralarga teskari yo‘nalishda aylanadi.',ms:'Magellan 1990-yillar boshida yuzasini radar bilan xaritaga tushirgan.'},
+{n:'Yer',d:'12 742 km',au:'1 AU (150 mln km)',p:'365,25 kun',t:'O‘rtacha taxminan 15 °C',a:'Azot va kislorod',c:'Bizning uyimiz, hayot ma’lum bo‘lgan yagona dunyo.',f:'Yer yuzasining taxminan 71 foizini okeanlar egallaydi.',ms:'Apollo 11 1969-yilda odamlarni Yerdan Oyga olib borgan.'},
+{n:'Mars',d:'6 779 km',au:'1,52 AU (228 mln km)',p:'687 kun',t:'O‘rtacha taxminan −63 °C',a:'Yupqa, asosan karbonat angidrid',c:'Sovuq cho‘l dunyo, ma’lum eng baland vulqon shu yerda.',f:'Olimp tog‘i Quyosh sistemasidagi ma’lum eng baland vulqondir.',ms:'Perseverance roveri 2021-yilda Jezero kraterida qo‘ngan.'},
+{n:'Yupiter',d:'139 820 km',au:'5,20 AU (778 mln km)',p:'11,9 yil',t:'Taxminan −110 °C (bulut usti)',a:'Asosan vodorod va geliy',c:'Eng katta sayyora, kuchli bo‘ronlarga ega gaz gigant.',f:'Katta Qizil Dog‘ Yerdan kengroq bo‘ron.',ms:'Juno 2016-yildan beri Yupiter orbitasida ishlamoqda.'},
+{n:'Saturn',d:'116 460 km',au:'9,54 AU (1,43 mlrd km)',p:'29,4 yil',t:'Taxminan −140 °C (bulut usti)',a:'Asosan vodorod va geliy',c:'Yorqin va keng halqalari bilan mashhur.',f:'Saturn halqalari asosan suv muzidan iborat.',ms:'Cassini 2004–2017-yillarda Saturn orbitasida ishlagan.'},
+{n:'Uran',d:'50 724 km',au:'19,2 AU (2,87 mlrd km)',p:'84 yil',t:'Taxminan −195 °C',a:'Vodorod, geliy va metan',c:'Yonboshlab aylanuvchi muz gigant.',f:'Uranning aylanish o‘qi taxminan 98 daraja og‘gan.',ms:'Voyager 2 1986-yilda yonidan o‘tgan.'},
+{n:'Neptun',d:'49 244 km',au:'30,1 AU (4,5 mlrd km)',p:'165 yil',t:'Taxminan −200 °C',a:'Vodorod, geliy va metan',c:'Eng uzoq sayyora, to‘q ko‘k va juda shamolli.',f:'Neptunda Quyosh sistemasidagi eng kuchli shamollardan biri esadi.',ms:'Voyager 2 1989-yilda yonidan o‘tgan.'}];
+const G=[.38,.91,1,.38,2.53,1.06,.89,1.14],Y=[.241,.615,1,1.881,11.86,29.46,84.01,164.8];
+PL.forEach((p,i)=>Object.assign(p,TR[i],{g:G[i],y:Y[i]}));
+const MS=[
+{n:'Apollo 11',y:1969,s:'Completed',c:'Odamli',h:'#F04DCC',d:'Oyga odam qo‘nishining birinchi missiyasi. Nil Armstrong va Baz Oldrin 1969-yil 20-iyulda Oy yuzasida yurdi, Maykl Kollinz esa orbitada qoldi.'},
+{n:'Voyager 1',y:1977,s:'Active',c:'Zondlar',h:'#176BFF',d:'Yupiter va Saturnga yaqinlashgan, 2012-yilda yulduzlararo fazoga chiqqan. Insoniyat yaratgan eng uzoq jism.'},
+{n:'Voyager 2',y:1977,s:'Active',c:'Zondlar',h:'#7546FF',d:'Uran va Neptunga yetib borgan yagona kosmik kema. 2018-yilda yulduzlararo fazoga chiqqan.'},
+{n:'Perseverance',y:2020,s:'Active',c:'Roverlar',h:'#d0794a',d:'2020-yilda uchirilib, 2021-yil fevralida Jezero kraterida qo‘ngan. Qadimgi hayot izlarini qidiradi va namunalar yig‘adi.'},
+{n:'James Webb',y:2021,s:'Active',c:'Teleskoplar',h:'#F04DCC',d:'Quyosh–Yer L2 nuqtasi yaqinidagi infraqizil teleskop. Dastlabki galaktikalar va ekzosayyoralar atmosferasini o‘rganadi.'},
+{n:'Artemis',y:2022,s:'Planned',c:'Odamli',h:'#176BFF',d:'NASAning odamlarni Oyga qaytarish dasturi. Artemis I 2022-yilda odamsiz uchgan. Keyingi missiyalar jadvalini NASA saytidan tekshiring.'}];
+const GX=[['Somon Yo‘li','To‘sinli spiral','Bizning uyimiz galaktika','#7546ff',10,'Kengligi taxminan 100 000 yorug‘lik yili, yulduzlari soni taxminan 100–400 mlrd deb baholanadi.'],['Andromeda (M31)','Spiral','2,5 mln yorug‘lik yili','#176bff',-20,'Bizga eng yaqin katta galaktika. Tadqiqotlarga ko‘ra, bir necha mlrd yildan keyin Somon Yo‘li bilan qo‘shilishi mumkin, lekin bu aniq emas.'],['Girdob (M51)','Spiral','Taxminan 23 mln yorug‘lik yili','#f04dcc',35,'Spiral shoxlari kichik NGC 5195 galaktikasi bilan o‘zaro ta’sirda shakllangan.'],['Sombrero (M104)','Katta markaziy do‘mboqli spiral','Taxminan 29 mln yorug‘lik yili','#ffb347',-5,'Yorqin markaziy qismi va keng qorong‘i chang yo‘li bilan mashhur.'],['Uchburchak (M33)','Spiral','Taxminan 2,7 mln yorug‘lik yili','#4df0a8',60,'Mahalliy guruhdagi uchinchi eng katta galaktika (Andromeda va Somon Yo‘lidan keyin).']];
+const FA=[[8,0,'Quyosh sistemasidagi sayyoralar soni',''],[13.8,1,'Koinot yoshi, mlrd yil (taxminan)',''],[299792,0,'Yorug‘lik tezligi, km/s',''],[384400,0,'Oygacha o‘rtacha masofa, km',''],['100–400 mlrd',0,'Somon Yo‘lidagi yulduzlar (taxminiy baho)','']];
+const RF=['Quyosh nuri Yerga taxminan 8 daqiqada yetib keladi.','Venerada kun uning yilidan uzunroq: u o‘z o‘qi atrofida orbitadagi aylanishidan sekinroq aylanadi.','Yupiterdagi Katta Qizil Dog‘ Yerdan kengroq bo‘ron.','Saturnning o‘rtacha zichligi suvnikidan kichik.','Kosmosda ovoz tarqalmaydi, chunki uni tashiydigan havo deyarli yo‘q.','Quyosh Quyosh sistemasi massasining taxminan 99,8 foizini tashkil qiladi.','Voyager 1 Yerdan eng uzoqdagi insoniyat yaratgan jism.','Oy yuzasida shamol va yomg‘ir yo‘q, shuning uchun izlar uzoq saqlanishi mumkin.'];
+const QZ=[['Quyoshga eng yaqin sayyora qaysi?',['Venera','Merkuriy','Mars','Yer'],1],['Eng katta sayyora qaysi?',['Saturn','Neptun','Yupiter','Yer'],2],['Qaysi sayyora “Qizil sayyora” deb ataladi?',['Mars','Merkuriy','Venera','Yupiter'],0],['Quyosh nima?',['Sayyora','Kometa','Yulduz','Yo‘ldosh'],2],['Oyda birinchi yurgan odam kim?',['Baz Oldrin','Yuriy Gagarin','Nil Armstrong','Maykl Kollinz'],2],['Yer qaysi galaktikada joylashgan?',['Andromeda','Somon Yo‘li','Uchburchak','Girdob'],1],['Qaysi sayyoraning halqalari eng ko‘zga tashlanadi?',['Saturn','Mars','Merkuriy','Venera'],0],['Quyosh nuri Yerga taxminan qancha vaqtda yetib keladi?',['8 soniya','8 daqiqa','8 soat','8 kun'],1],['Yulduzlararo fazoga birinchi bo‘lib qaysi kema chiqqan?',['Voyager 1','Apollo 11','Cassini','Juno'],0],['2021-yil dekabrida qaysi teleskop uchirildi?',['Hubble','Kepler','James Webb','Spitzer'],2]];
+/* ---------- three helpers ---------- */
+const mkTex=(fn,w=512,h=256)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)};
+const tex=(k,cl)=>mkTex((x,w,h)=>{if(k=='bands'){for(let y=0;y<h;y++){x.fillStyle=cl[Math.floor((Math.sin(y*.13+Math.sin(y*.05)*3)*.5+.5)*(cl.length-.01))];x.fillRect(0,y,w,1)}}else{x.fillStyle=k=='earth'?'#1f4f9a':cl[0];x.fillRect(0,0,w,h);for(let i=0;i<260;i++){x.globalAlpha=k=='earth'?.9:.25;x.fillStyle=k=='earth'?['#3f7d45','#4d8a4a','#8c7b52'][i%3]:cl[i%cl.length];x.beginPath();x.arc(Math.random()*w,h*(.12+Math.random()*.76),k=='earth'?4+Math.random()*18:2+Math.random()*12,0,7);x.fill()}x.globalAlpha=1;if(k=='earth'){x.fillStyle='#f4f7fb';x.fillRect(0,0,w,10);x.fillRect(0,h-10,w,10)}}});
+PL.forEach(p=>p.tx=tex(p.k,p.cl));
+const ringTex=()=>mkTex((x,w,h)=>{for(let i=0;i<w;i++){const u=i/w,a=u>.58&&u<.64?0:.35+.6*Math.abs(Math.sin(u*60)*Math.sin(u*17));x.fillStyle=`rgba(225,205,165,${a})`;x.fillRect(i,0,1,h)}},512,8);
+function ring(a,b,t){const g=new THREE.RingGeometry(a,b,96),p=g.attributes.position,uv=g.attributes.uv,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);uv.setXY(i,(v.length()-a)/(b-a),.5)}const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,transparent:true,depthWrite:false}));m.rotation.x=Math.PI/2;return m}
+const glow=(col,s)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mkTex((x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)},128,128),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(s,s,1);return sp};
+const stars=n=>{const g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){const r=150+Math.random()*250,a=Math.random()*6.283,b=Math.acos(2*Math.random()-1);p.set([r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.3,sizeAttenuation:false}))};
+function rig(cv){const r=new THREE.WebGLRenderer({canvas:cv,antialias:!mobile,alpha:true});r.setPixelRatio(DPR);const o={r,vis:true,w:0,h:0,fit(cam){const w=cv.clientWidth,h=cv.clientHeight;if(w!=o.w||h!=o.h){o.w=w;o.h=h;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}};new IntersectionObserver(e=>o.vis=e[0].isIntersecting).observe(cv);return o}
+/* ---------- hero ---------- */
+function hero(){const cv=$('#c1'),R=rig(cv),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,800);cam.position.z=12;
+sc.add(stars(mobile?600:2200),new THREE.AmbientLight(0x7080c0,.55));const L=new THREE.DirectionalLight(0xffffff,1.6);L.position.set(-8,4,6);sc.add(L);
+[['rgba(117,70,255,.55)',[-30,10,-90],170],['rgba(240,77,204,.4)',[40,-15,-100],150],['rgba(23,107,255,.45)',[0,28,-110],170]].forEach(([c,p,s])=>{const g=glow(c,s);g.position.set(...p);sc.add(g)});
+const grp=new THREE.Group(),sat=new THREE.Mesh(new THREE.SphereGeometry(2.3,64,64),new THREE.MeshStandardMaterial({map:PL[5].tx,roughness:1})),hold=new THREE.Group();
+grp.add(sat,ring(3.1,5.6,ringTex()),glow('rgba(120,160,255,.35)',9));grp.rotation.z=.4;hold.add(grp);hold.position.x=innerWidth>900?3.4:0;sc.add(hold);
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+(function loop(){requestAnimationFrame(loop);if(!R.vis)return;R.fit(cam);if(!reduce)sat.rotation.y+=.002;cam.position.x+=(mx*2-cam.position.x)*.04;cam.position.y+=(-my*1.4-cam.position.y)*.04;cam.lookAt(0,0,0);hold.rotation.y+=(mx*.4-hold.rotation.y)*.05;
+$('#co').textContent=`AZ ${Math.round(hold.rotation.y*57.3)}° · EL ${Math.round(-cam.position.y*10)/10}°`;R.r.render(sc,cam)})()}
+/* ---------- solar system ---------- */
+function solar(){const cv=$('#c2'),R=rig(cv),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,1200);
+sc.add(stars(mobile?500:1500),new THREE.AmbientLight(0x505070,.7));
+const sun=new THREE.Mesh(new THREE.SphereGeometry(4.5,32,32),new THREE.MeshBasicMaterial({color:0xffc94d}));sun.add(glow('rgba(255,170,60,.7)',32));sc.add(sun,new THREE.PointLight(0xfff2dd,2.4));
+const S={pause:false,lab:true,orb:true,focus:null,yaw:.5,pitch:.55,cd:130,home:130,fz:1,moved:0,drag:false,lx:0,ly:0},tgt=new THREE.Vector3(),zero=new THREE.Vector3(),orbits=new THREE.Group();sc.add(orbits);
+const bodies=PL.map((p,i)=>{const orR=12+i*7.5,g=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(p.r,40,40),new THREE.MeshStandardMaterial({map:p.tx,roughness:1}));m.userData.i=i;g.add(m);
+if(p.n=='Saturn'){const rg=ring(p.r*1.4,p.r*2.5,ringTex());rg.rotation.x=Math.PI/2+.4;g.add(rg)}sc.add(g);
+const pts=[];for(let k=0;k<=128;k++)pts.push(new THREE.Vector3(Math.cos(k/128*6.283)*orR,0,Math.sin(k/128*6.283)*orR));
+orbits.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7546ff,transparent:true,opacity:.45})));
+const l=document.createElement('span');l.textContent=p.n;$('#labels').append(l);return{g,m,orR,a:i*1.1,sp:6/Math.pow(orR,1.5),lab:l}});
+$('#menu').innerHTML=PL.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+const pick=e=>{const b=cv.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(bodies.map(b=>b.m))[0];return h?h.object.userData.i:null};
+const mark=()=>$$('#menu button').forEach((b,i)=>b.classList.toggle('on',i===S.focus));
+const select=i=>{S.focus=i;S.fz=1;const p=PL[i];$('#info').style.display='block';$('#info').innerHTML=`<h3>${p.n}</h3><p style="color:var(--mut)">${p.c}</p><dl><dt>Diametri</dt><dd>${p.d}</dd><dt>Quyoshdan masofa</dt><dd>${p.au}</dd><dt>Orbital davri</dt><dd>${p.p}</dd><dt>Harorat</dt><dd>${p.t}</dd><dt>Yo‘ldoshlar</dt><dd>${p.m}</dd></dl><div class="row"><button data-c="explore">SAYYORANI O‘RGANISH</button><button class="ghost" data-c="back">QUYOSH SISTEMASIGA QAYTISH</button><button class="ghost" data-c="yt">▶ YOUTUBE VIDEO</button></div>`;mark()};
+const back=()=>{S.focus=null;$('#info').style.display='none';mark()};
+const zoom=f=>{if(S.focus==null)S.home=Math.max(40,Math.min(260,S.home*f));else S.fz=Math.max(.4,Math.min(4,S.fz*f))};
+cv.onpointerdown=e=>{S.drag=true;S.moved=0;cv.setPointerCapture(e.pointerId);S.lx=e.clientX;S.ly=e.clientY};
+cv.onpointermove=e=>{if(S.drag){const dx=e.clientX-S.lx,dy=e.clientY-S.ly;S.lx=e.clientX;S.ly=e.clientY;S.moved+=Math.abs(dx)+Math.abs(dy);S.yaw-=dx*.005;S.pitch=Math.max(-1.2,Math.min(1.4,S.pitch+dy*.005))}else cv.style.cursor=pick(e)!=null?'pointer':'grab'};
+cv.onpointerup=e=>{S.drag=false;if(S.moved<5){const i=pick(e);if(i!=null)select(i)}};cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)};
+$('.stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(b.dataset.i!=null)select(+b.dataset.i);
+if(c=='zin')zoom(.8);if(c=='zout')zoom(1.25);if(c=='pause'){S.pause=!S.pause;b.textContent=S.pause?'Davom':'Pauza'}if(c=='reset'){back();Object.assign(S,{yaw:.5,pitch:.55,home:130,fz:1})}
+if(c=='labels'){S.lab=!S.lab;b.classList.toggle('off',!S.lab)}if(c=='orbits'){S.orb=!S.orb;b.classList.toggle('off',!S.orb)}if(c=='back')back();if(c=='explore')detail(S.focus);if(c=='yt')vid(S.focus)});
+window.pickPlanet=select;let last=performance.now();
+(function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.1);last=t;if(!R.vis)return;R.fit(cam);
+bodies.forEach(b=>{if(!S.pause&&!reduce)b.a+=b.sp*dt;b.g.position.set(Math.cos(b.a)*b.orR,0,Math.sin(b.a)*b.orR);b.m.rotation.y+=dt*.5});
+const f=S.focus!=null?bodies[S.focus]:null;tgt.lerp(f?f.g.position:zero,.07);S.cd+=((f?(PL[S.focus].r*5+4)*S.fz:S.home)-S.cd)*.06;
+cam.position.set(tgt.x+S.cd*Math.cos(S.pitch)*Math.sin(S.yaw),tgt.y+S.cd*Math.sin(S.pitch),tgt.z+S.cd*Math.cos(S.pitch)*Math.cos(S.yaw));cam.lookAt(tgt);orbits.visible=S.orb;
+bodies.forEach(b=>{const v=b.g.position.clone().project(cam),s=b.lab.style;s.display=S.lab&&v.z<1?'block':'none';s.transform=`translate(${(v.x*.5+.5)*cv.clientWidth}px,${(-v.y*.5+.5)*cv.clientHeight}px)`});R.r.render(sc,cam)})(last)}
+const closeM=()=>{const m=$('#modal');m.classList.remove('on');m.innerHTML=''};
+const VID=['','','','GUqsH5y1j1M','','','',''],EN=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
+const vh=i=>`<div class="vid">${VID[i]?`<iframe src="https://www.youtube-nocookie.com/embed/${VID[i]}" title="${PL[i].n}" allow="encrypted-media;picture-in-picture" allowfullscreen loading="lazy"></iframe>`:''}<a class="btn ghost" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('NASA '+EN[i]+' planet')}">YOUTUBE’DA VIDEO QIDIRISH</a></div>`;
+const vid=i=>{const m=$('#modal');m.innerHTML=`<div class="md glass" style="grid-template-columns:1fr"><h3>${PL[i].n}: video</h3>${vh(i)}<button data-x>YOPISH</button></div>`;m.classList.add('on')};
+function detail(i){const p=PL[i],m=$('#modal');m.innerHTML=`<div class="md glass"><div class="orb" style="background-image:url(${p.tx.image.toDataURL()})"></div><div><h3>${p.n}</h3><p>${p.c}</p><p><b>Qiziqarli fakt:</b> ${p.f}</p><p><b>Atmosfera:</b> ${p.a}</p><p><b>Harorat:</b> ${p.t}</p><p><b>Yo‘ldoshlar:</b> ${p.m}</p><p><b>O‘rganilishi:</b> ${p.ms}</p><button data-x>YOPISH</button></div>${vh(i)}</div>`;m.classList.add('on')}
+$('#modal').onclick=e=>{if(e.target.id=='modal'||e.target.dataset.x!=null)closeM()};addEventListener('keydown',e=>e.key=='Escape'&&closeM());
+/* ---------- missions ---------- */
+let mc='All',mq='';
+const mis=()=>{const l=MS.filter(m=>(mc=='All'||m.c==mc)&&m.n.toLowerCase().includes(mq));$('#ms').innerHTML=l.length?l.map(m=>`<article class="mc glass"><div class="mw"><div class="mi" style="background:radial-gradient(circle at 30% 30%,${m.h},#0b0d20)">${m.n.slice(0,2).toUpperCase()}</div></div><div class="mb"><span class="tag ${m.s}">${{Active:'FAOL',Completed:'TUGALLANGAN',Planned:'REJALASHTIRILGAN'}[m.s]}</span><h3 style="margin-top:10px;font-size:1.2rem">${m.n}</h3><p>${m.y} · ${m.c}</p><p class="md2" hidden>${m.d}</p><button class="ghost" data-more>BATAFSIL</button></div></article>`).join(''):'<p class="sub">Qidiruv bo‘yicha missiya topilmadi.</p>';
+$('#tl').innerHTML=[...l].sort((a,b)=>a.y-b.y).map(m=>`<span><b>${m.y}</b>${m.n}</span>`).join('')};
+$('#mt').innerHTML=['All','Odamli','Zondlar','Roverlar','Teleskoplar'].map(c=>`<button class="ghost ${c=='All'?'on':''}" data-mc="${c}">${c=='All'?'Hammasi':c}</button>`).join('')+'<input id="mq" placeholder="Missiya qidirish">';
+$('#mt').onclick=e=>{const b=e.target.closest('[data-mc]');if(b){mc=b.dataset.mc;$$('#mt button').forEach(x=>x.classList.toggle('on',x==b));mis()}};$('#mq').oninput=e=>{mq=e.target.value.toLowerCase();mis()};
+$('#ms').onclick=e=>{const b=e.target.closest('[data-more]');if(b){const p=b.previousElementSibling;p.hidden=!p.hidden;b.textContent=p.hidden?'BATAFSIL':'YASHIRISH'}};mis();
+$('#gl').innerHTML=GX.map(g=>`<article class="gc glass rv"><div class="gx" style="--h:${g[3]};--r:${g[4]}deg"></div><h3 style="font-size:1.2rem">${g[0]}</h3><small>${g[1]}</small><p>Masofa: ${g[2]}</p><p>${g[5]}</p></article>`).join('');
+$('#fs').innerHTML=FA.map(f=>`<div class="fc glass rv"><div class="num" ${typeof f[0]=='number'?`data-v="${f[0]}" data-d="${f[1]}"`:''}>${typeof f[0]=='number'?0:f[0]}</div><p>${f[2]}</p></div>`).join('');
+/* ---------- quiz ---------- */
+let qi=0,sc=0,done=false;
+const quiz=()=>{const q=$('#qz');if(qi>=QZ.length){q.innerHTML=`<h3>Yakuniy natija: ${sc} / ${QZ.length}</h3><p class="sub">${sc>=8?'Ajoyib, haqiqiy kosmik kashfiyotchi!':sc>=5?'Yaxshi natija. O‘rganishda davom eting!':'Har bir kashfiyotchi boshlanishdan boshlaydi. Yana urinib ko‘ring!'}</p><button data-r>QAYTA BOSHLASH</button>`;return}
+const [t,o]=QZ[qi];done=false;q.innerHTML=`<div class="bar"><i style="width:${qi/QZ.length*100}%"></i></div><p class="sub" style="margin:0 0 6px">Savol ${qi+1} / ${QZ.length} · Ball: ${sc}</p><h3 style="font-size:1.3rem;margin-bottom:12px">${t}</h3>${o.map((x,i)=>`<button class="opt" data-o="${i}">${x}</button>`).join('')}<p id="fb" class="sub" style="margin:12px 0 0"></p><button id="nx" hidden>KEYINGI SAVOL</button>`};
+$('#qz').onclick=e=>{const b=e.target;if(b.dataset.r!=null){qi=0;sc=0;quiz()}if(b.id=='nx'){qi++;quiz()}if(b.dataset.o!=null&&!done){done=true;const c=QZ[qi][2],ok=+b.dataset.o==c;if(ok)sc++;b.classList.add(ok?'ok':'no');$$('.opt')[c].classList.add('ok');$('#fb').textContent=ok?'To‘g‘ri!':'Noto‘g‘ri. To‘g‘ri javob belgilandi.';$('#nx').hidden=false;$('#nx').textContent=qi==QZ.length-1?'NATIJANI KO‘RISH':'KEYINGI SAVOL'}};quiz();
+function xmap(){const cv=$('#c3'),x=cv.getContext('2d');let z=1,ox=0,oy=0,dr=false,mo=0,lx=0,ly=0,hv=-1,vis=true;const bg=Array.from({length:160},()=>[Math.random(),Math.random(),Math.random()*1.4]);
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+const at=(i,t)=>{const r=(26+i*36)*z*DPR,a=i*1.1+t*.25/Math.pow(1+i,1.3);return[cv.width/2+ox*DPR+Math.cos(a)*r,cv.height/2+oy*DPR+Math.sin(a)*r*.6]};
+const hit=e=>{const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*DPR,py=(e.clientY-b.top)*DPR,t=performance.now()/1000;let h=-1;PL.forEach((p,i)=>{const q=at(i,t);if(Math.hypot(q[0]-px,q[1]-py)<16*DPR)h=i});return h};
+cv.onpointerdown=e=>{dr=true;mo=0;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(dr){ox+=e.clientX-lx;oy+=e.clientY-ly;mo+=Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly);lx=e.clientX;ly=e.clientY}else{hv=hit(e);cv.style.cursor=hv>=0?'pointer':'grab'}};
+cv.onpointerup=e=>{dr=false;if(mo<5){const h=hit(e);if(h>=0){window.pickPlanet(h);$('#solar').scrollIntoView({behavior:'smooth'})}}};
+cv.onwheel=e=>{e.preventDefault();z=Math.max(.5,Math.min(3,z*(e.deltaY>0?.9:1.1)))};
+(function loop(){requestAnimationFrame(loop);if(!vis)return;const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=Math.round(w*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}
+x.fillStyle='#050510';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#fff';bg.forEach(s=>{x.globalAlpha=.3+s[2]/2;x.fillRect(s[0]*cv.width,s[1]*cv.height,s[2]*DPR,s[2]*DPR)});x.globalAlpha=1;
+const t=performance.now()/1000,cx=cv.width/2+ox*DPR,cy=cv.height/2+oy*DPR;
+PL.forEach((p,i)=>{x.strokeStyle='#7546ff66';x.beginPath();x.ellipse(cx,cy,(26+i*36)*z*DPR,(26+i*36)*z*DPR*.6,0,0,7);x.stroke()});
+const g=x.createRadialGradient(cx,cy,0,cx,cy,30*DPR);g.addColorStop(0,'#ffd36b');g.addColorStop(1,'#ff9a2e00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,30*DPR,0,7);x.fill();
+x.font=`${12*DPR}px Space Grotesk`;PL.forEach((p,i)=>{const q=at(i,t);x.fillStyle=p.k=='earth'?'#4d8ae0':p.cl[0];x.beginPath();x.arc(q[0],q[1],(i==hv?9:6)*DPR,0,7);x.fill();x.fillStyle=i==hv?'#fff':'#9296b8';x.fillText(p.n,q[0]+10*DPR,q[1]-8*DPR)});
+x.fillStyle='#ffd36b';x.fillText('Quyosh',cx+14*DPR,cy+4*DPR)})()}
+const wk=()=>{const m=+$('#wk').value||0;$('#wo').innerHTML=PL.map(p=>`<p>${p.n}: <b style="color:#fff">${(m*p.g).toFixed(1)} kg</b></p>`).join('')},ya=()=>{const a=+$('#ya').value||0;$('#yo').innerHTML=PL.map(p=>`<p>${p.n}: <b style="color:#fff">${(a/p.y).toFixed(1)} yosh</b></p>`).join('')};
+$('#wk').oninput=wk;$('#ya').oninput=ya;wk();ya();$('#rb').onclick=()=>$('#rf').textContent=RF[Math.floor(Math.random()*RF.length)];
+addEventListener('pointermove',e=>{const c=$('#cur');c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'});
+/* ---------- ui ---------- */
+addEventListener('scroll',()=>{$('#nav').classList.toggle('sc',scrollY>40);$('#prog').style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%'});
+$('#bg').onclick=()=>$('#lk').classList.toggle('open');$('#lk').onclick=()=>$('#lk').classList.remove('open');
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const t=x.target;t.classList.add('on');if(t.dataset.v){const v=+t.dataset.v,d=+t.dataset.d,s=performance.now();(function f(n){const k=Math.min((n-s)/1600,1);t.textContent=(v*(1-Math.pow(1-k,3))).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d});if(k<1)requestAnimationFrame(f)})(s)}io.unobserve(t)}),{threshold:.2});
+$$('.rv,.num[data-v]').forEach((e,i)=>{e.style.transitionDelay=i%4*80+'ms';io.observe(e)});
+const sec=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&$$('.links a').forEach(a=>a.classList.toggle('on',a.hash=='#'+x.target.id))),{threshold:.4});$$('section[id]').forEach(s=>sec.observe(s));
+$$('.mag').forEach(b=>{b.onmousemove=e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.2}px,${(e.clientY-r.top-r.height/2)*.3}px)`};b.onmouseleave=()=>b.style.transform=''});
+let ac,on=false;$('#snd').onclick=()=>{if(!ac){ac=new AudioContext();const g=ac.createGain();g.gain.value=.05;g.connect(ac.destination);[55,82.41,110.5].forEach(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(g);o.start()})}on=!on;on?ac.resume():ac.suspend();$('#snd').textContent=on?'🔊':'🔇'};
+if(window.THREE){try{hero();solar();xmap()}catch(e){console.error(e)}}else $('.stage').innerHTML='<p class="note" style="padding:30px">3D uchun internet kerak (Three.js yuklanadi).</p>';
+</script></body></html>
